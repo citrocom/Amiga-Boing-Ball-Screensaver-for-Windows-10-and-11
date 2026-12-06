@@ -1120,6 +1120,7 @@ static INT_PTR CALLBACK ConfigDlgProc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM
             SendMessageW(hDlg, WM_SETICON, ICON_SMALL, (LPARAM)hIc);
             SendMessageW(hDlg, WM_SETICON, ICON_BIG,   (LPARAM)hIc);
         }
+        SetDlgItemTextW(hDlg, IDC_VERSION, L"Version " VER_PRODUCT_W);
         LoadSettingsFromRegistry();
         DlgLoadControls(hDlg);
         SetupTooltips(hDlg);

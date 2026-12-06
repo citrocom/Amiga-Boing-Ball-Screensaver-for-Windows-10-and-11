@@ -10,6 +10,13 @@ This file documents the changes relative to the original **v2.3** by Sinphaltimu
 
 ---
 
+## Unreleased
+- The version number is now shown in the settings dialog header and embedded in the file
+  properties (Details tab: File version / Product version, plus company name, copyright
+  and the project URL). The version is defined in one place in `resource.h` (`VER_*`).
+
+---
+
 ## v2.5.2 — December 6, 2026 (cosmetic)
 - New application icon: a rendered red/white checkered Amiga Boing Ball, used for the
   `.scr` and shown in the settings dialog (title bar and header).

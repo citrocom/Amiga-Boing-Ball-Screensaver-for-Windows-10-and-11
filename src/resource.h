@@ -12,6 +12,11 @@
 #define IDC_STATIC        (-1)
 #endif
 
+// ---- Version (single source of truth: bump all three together per release) ----
+#define VER_NUM        2,5,3,0        // FILEVERSION / PRODUCTVERSION (numeric)
+#define VER_FILE       "2.5.3.0"      // version string for file properties
+#define VER_PRODUCT_W  L"2.5.3"       // product version shown in the settings dialog
+
 // Dialog resource ID
 #define IDD_CONFIG        201
 
@@ -63,3 +68,4 @@
 #define IDC_GRIDPERMON         1049   // checkbox: separate grid per monitor (unified)
 #define IDC_LINK_ORIG          1050   // SysLink: original author + repo
 #define IDC_LINK_FORK          1051   // SysLink: fork author + repo
+#define IDC_VERSION            1052   // static: version shown in the header
