@@ -113,6 +113,14 @@ Unified displays: In multiple monitor setup, treat all monitors as one big displ
 
 ## Releases
 
+### v2.5.2 — December 6, 2026 (this fork)
+- **Cosmetic:** new application icon — a rendered red/white checkered Amiga Boing Ball —
+  used for the `.scr` and shown in the settings dialog (title bar and header).
+- **Cosmetic:** refreshed settings dialog — a header with icon and title, consistent
+  column alignment, the grid-across-monitors options grouped with the multi-monitor
+  modes, and an "About" section with links to the original author's and the fork's
+  repositories.
+
 ### v2.5.1 — December 5, 2026 (this fork)
 - **Fix:** the small settings preview now shows the actual scene (balls and grid) instead
   of an empty / misplaced view.
