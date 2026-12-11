@@ -679,21 +679,34 @@ static void UpdateStars(float dt) {
 // optionally, a back-wall grid, with `cellStep` horizontal spacing.
 static void DrawGridBox(MonitorWindow& mw, float cx, float halfW, float cellStep) {
     if (cellStep < 0.02f) cellStep = 0.02f;
+    // Use integer cell counts so the first AND last line always land exactly on the
+    // edges -> the grid is closed on all four sides, not just the starting ones.
+    int nx = (int)((2.0f * halfW) / cellStep + 0.5f); if (nx < 1) nx = 1;  // across x
+    const int nz = 10;   // depth  (z in [-1, 1],            0.2 step)
+    const int ny = 10;   // height (y in [floorY, floorY+2], 0.2 step)
+    const float x0 = cx - halfW, x1 = cx + halfW;
+    const float z0 = -1.0f, z1 = 1.0f;
+    const float y0 = mw.floorY, y1 = mw.floorY + 2.0f;
+
     glBegin(GL_LINES);
-    for (float x = cx - halfW; x <= cx + halfW + 0.001f; x += cellStep) {
-        glVertex3f(x, mw.floorY, -1.0f); glVertex3f(x, mw.floorY, 1.0f);
+    for (int i = 0; i <= nx; ++i) {                 // floor: lines running in z
+        float x = x0 + (x1 - x0) * i / nx;
+        glVertex3f(x, mw.floorY, z0); glVertex3f(x, mw.floorY, z1);
     }
-    for (float z = -1.0f; z <= 1.0001f; z += 0.2f) {
-        glVertex3f(cx - halfW, mw.floorY, z); glVertex3f(cx + halfW, mw.floorY, z);
+    for (int k = 0; k <= nz; ++k) {                 // floor: lines running in x
+        float z = z0 + (z1 - z0) * k / nz;
+        glVertex3f(x0, mw.floorY, z); glVertex3f(x1, mw.floorY, z);
     }
     glEnd();
     if (g_backWallGrid) {
         glBegin(GL_LINES);
-        for (float x = cx - halfW; x <= cx + halfW + 0.001f; x += cellStep) {
-            glVertex3f(x, mw.floorY, -1.0f); glVertex3f(x, mw.floorY + 2.0f, -1.0f);
+        for (int i = 0; i <= nx; ++i) {             // back wall: vertical lines
+            float x = x0 + (x1 - x0) * i / nx;
+            glVertex3f(x, y0, -1.0f); glVertex3f(x, y1, -1.0f);
         }
-        for (float y = mw.floorY; y <= mw.floorY + 2.0f + 0.0001f; y += 0.2f) {
-            glVertex3f(cx - halfW, y, -1.0f); glVertex3f(cx + halfW, y, -1.0f);
+        for (int k = 0; k <= ny; ++k) {             // back wall: horizontal lines
+            float y = y0 + (y1 - y0) * k / ny;
+            glVertex3f(x0, y, -1.0f); glVertex3f(x1, y, -1.0f);
         }
         glEnd();
     }
@@ -703,25 +716,10 @@ static void DrawGrid(MonitorWindow& mw) {
     glDisable(GL_LIGHTING); glDisable(GL_TEXTURE_2D);
     glColor3f(GetRValue(g_gridColor)/255.0f, GetGValue(g_gridColor)/255.0f, GetBValue(g_gridColor)/255.0f);
     glLineWidth(2.0f);
-    bool unified = (g_multiMonitorMode == 3) && !g_preview;
-    if (g_gridPerMonitor && unified && g_monitorRects.size() > 1) {
-        // Replicate a centred grid in each monitor's slice of the unified window,
-        // so every screen looks like the primary instead of one stretched grid.
-        RECT cr; GetClientRect(mw.hWnd, &cr);
-        float wpx = (float)(cr.right - cr.left); if (wpx < 1.0f) wpx = 1.0f;
-        for (size_t i = 0; i < g_monitorRects.size(); ++i) {
-            const RECT& m = g_monitorRects[i];
-            float wx0 = -mw.wallX + ((float)(m.left  - mw.winX) / wpx) * 2.0f * mw.wallX;
-            float wx1 = -mw.wallX + ((float)(m.right - mw.winX) / wpx) * 2.0f * mw.wallX;
-            float cx = (wx0 + wx1) * 0.5f;
-            float halfW = (wx1 - wx0) * 0.5f * 0.8f;   // fill ~80% of each monitor
-            if (halfW < 0.05f) continue;
-            DrawGridBox(mw, cx, halfW, (2.0f * halfW) / 10.0f);
-        }
-    } else {
-        float ext = g_gridAllMonitors ? mw.wallX : 1.0f;
-        DrawGridBox(mw, 0.0f, ext, 0.2f);
-    }
+    // Single-projection grid: just the centre, or stretched across the whole view.
+    // (Per-monitor Unified grids are drawn separately, each with its own camera.)
+    float ext = g_gridAllMonitors ? mw.wallX : 1.0f;
+    DrawGridBox(mw, 0.0f, ext, 0.2f);
     glEnable(GL_TEXTURE_2D); glEnable(GL_LIGHTING);
 }
 
@@ -849,6 +847,34 @@ static void DrawClock(MonitorWindow& mw, int w, int h) {
     EndOverlay();
 }
 
+// Render one monitor's slice of the unified scene with its own centred perspective
+// (its own viewport + camera), so the grid looks centred/straight on every monitor
+// instead of skewed by a single wide projection. The balls live in one shared world,
+// so they still cross continuously between screens.
+static void RenderMonitorSlice3D(MonitorWindow& mw, std::vector<Ball>& balls, float r,
+                                 int vpX, int vpY, int vpW, int vpH, float aspect, float cx) {
+    glViewport(vpX, vpY, vpW, vpH);
+    glMatrixMode(GL_PROJECTION); glLoadIdentity();
+    gluPerspective(DEFAULT_FOV_Y, aspect, 0.1, 100.0);
+    float camDist = VISIBLE_HALF_H / tanf((DEFAULT_FOV_Y * (PI_F / 180.0f)) / 2.0f);
+    glMatrixMode(GL_MODELVIEW); glLoadIdentity();
+    glTranslatef(-cx, 0.0f, -camDist);          // centre the camera on this monitor's slice
+
+    if (g_gridEnabled) {
+        glDisable(GL_LIGHTING); glDisable(GL_TEXTURE_2D);
+        glColor3f(GetRValue(g_gridColor)/255.0f, GetGValue(g_gridColor)/255.0f, GetBValue(g_gridColor)/255.0f);
+        glLineWidth(2.0f);
+        float ext = g_gridAllMonitors ? (VISIBLE_HALF_H * aspect) : 1.0f;
+        DrawGridBox(mw, cx, ext, 0.2f);
+        glEnable(GL_TEXTURE_2D); glEnable(GL_LIGHTING);
+    }
+    glBindTexture(GL_TEXTURE_2D, mw.checkerTex);
+    DrawReflection(mw, balls, r);
+    for (size_t i = 0; i < balls.size(); ++i) DrawShadows(mw, balls[i], r);
+    glBindTexture(GL_TEXTURE_2D, mw.checkerTex);
+    for (size_t i = 0; i < balls.size(); ++i) DrawOneBall(mw, balls[i], r);
+}
+
 static void RenderFrameMonitor(MonitorWindow& mw, std::vector<Ball>& balls, float dt, bool advance) {
     if (!wglMakeCurrent(mw.hDC, mw.hGL)) return;
 
@@ -874,17 +900,34 @@ static void RenderFrameMonitor(MonitorWindow& mw, std::vector<Ball>& balls, floa
 
     DrawBackground(mw, w, h);
 
-    glMatrixMode(GL_MODELVIEW); glLoadIdentity();
-    glTranslatef(0, 0, -mw.camDist);
+    bool perMon = (g_multiMonitorMode == 3) && !g_preview &&
+                  g_gridPerMonitor && g_monitorRects.size() > 1;
+    if (perMon) {
+        // Draw each monitor as its own centred view; the balls share one world.
+        for (size_t i = 0; i < g_monitorRects.size(); ++i) {
+            const RECT& m = g_monitorRects[i];
+            int vpX = (int)(m.left - mw.winX);
+            int vpY = h - (int)(m.bottom - mw.winY);           // GL origin is bottom-left
+            int vpW = (int)(m.right - m.left);
+            int vpH = (int)(m.bottom - m.top);
+            if (vpW < 2 || vpH < 2) continue;
+            float cx = -mw.wallX + (((float)(m.left - mw.winX) + 0.5f * vpW) / (float)w) * 2.0f * mw.wallX;
+            RenderMonitorSlice3D(mw, balls, r, vpX, vpY, vpW, vpH, (float)vpW / (float)vpH, cx);
+        }
+        glViewport(0, 0, w, h);                                 // restore for the overlays
+    } else {
+        glMatrixMode(GL_MODELVIEW); glLoadIdentity();
+        glTranslatef(0, 0, -mw.camDist);
 
-    if (g_gridEnabled) DrawGrid(mw);
+        if (g_gridEnabled) DrawGrid(mw);
 
-    glBindTexture(GL_TEXTURE_2D, mw.checkerTex);
-    DrawReflection(mw, balls, r);
+        glBindTexture(GL_TEXTURE_2D, mw.checkerTex);
+        DrawReflection(mw, balls, r);
 
-    for (size_t i = 0; i < balls.size(); ++i) DrawShadows(mw, balls[i], r);
-    glBindTexture(GL_TEXTURE_2D, mw.checkerTex);
-    for (size_t i = 0; i < balls.size(); ++i) DrawOneBall(mw, balls[i], r);
+        for (size_t i = 0; i < balls.size(); ++i) DrawShadows(mw, balls[i], r);
+        glBindTexture(GL_TEXTURE_2D, mw.checkerTex);
+        for (size_t i = 0; i < balls.size(); ++i) DrawOneBall(mw, balls[i], r);
+    }
 
     DrawScanlines(w, h);
     DrawClock(mw, w, h);

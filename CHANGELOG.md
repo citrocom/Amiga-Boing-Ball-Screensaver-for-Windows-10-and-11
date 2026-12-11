@@ -14,6 +14,12 @@ This file documents the changes relative to the original **v2.3** by Sinphaltimu
 - The version number is now shown in the settings dialog header and embedded in the file
   properties (Details tab: File version / Product version, plus company name, copyright
   and the project URL). The version is defined in one place in `resource.h` (`VER_*`).
+- Per-monitor grid (Unified): each monitor is now rendered with its own centred
+  perspective (own viewport and camera), so the grid looks centred and straight on every
+  monitor instead of skewed by the single wide projection. The balls still share one
+  world, so they cross continuously between screens.
+- Grid lines now close equally on all four sides. Integer cell counts ensure the first
+  and last line land exactly on the edges, fixing the missing right/top edge line.
 
 ---
 
