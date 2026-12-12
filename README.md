@@ -113,6 +113,15 @@ Unified displays: In multiple monitor setup, treat all monitors as one big displ
 
 ## Releases
 
+### v2.5.3 — December 12, 2026 (this fork)
+- **Per-monitor grid (Unified):** each monitor is now rendered with its own centred
+  perspective, so the grid looks centred and straight on every monitor instead of skewed;
+  the balls still share one world and cross continuously between screens.
+- **Grid closed on all sides:** the grid now draws its closing line on every edge
+  (left/right/front/back), not just the starting ones.
+- **Version visible:** the version is shown in the settings dialog header and in the file
+  properties (Details tab), with company, copyright and project URL.
+
 ### v2.5.2 — December 6, 2026 (this fork)
 - **Cosmetic:** new application icon — a rendered red/white checkered Amiga Boing Ball —
   used for the `.scr` and shown in the settings dialog (title bar and header).

@@ -10,7 +10,7 @@ This file documents the changes relative to the original **v2.3** by Sinphaltimu
 
 ---
 
-## Unreleased
+## v2.5.3 — December 12, 2026
 - The version number is now shown in the settings dialog header and embedded in the file
   properties (Details tab: File version / Product version, plus company name, copyright
   and the project URL). The version is defined in one place in `resource.h` (`VER_*`).
