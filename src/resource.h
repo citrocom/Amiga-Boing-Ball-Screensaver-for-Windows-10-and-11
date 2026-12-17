@@ -4,6 +4,10 @@
 #define BOINGF            101
 #define BOINGW            102
 
+// Screen saver display name (Windows reads string resource ID 1 = IDS_DESCRIPTION;
+// without it the list shows the file name, e.g. "Ccboingballscreensaver")
+#define IDS_DESCRIPTION   1
+
 // Icon
 #define IDI_APPICON       301
 

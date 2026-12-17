@@ -35,6 +35,9 @@ This file documents the changes relative to the original **v2.3** by Sinphaltimu
   screen saver (`HKCU\Control Panel\Desktop\SCRNSAVE.EXE`), it is switched to the new file.
 - Build: the Visual Studio project now passes `..\..\sounds` to the resource compiler,
   and the MinGW command in `BUILD.md` adds `-I../sounds`, so the WAV files are found.
+- The display name in the Windows Screen Saver list is now set explicitly
+  (string resource `IDS_DESCRIPTION` = 1, "CCBoingBallScreensaver"); previously Windows
+  derived it from the file name and showed "Ccboingballscreensaver".
 - No functional changes to rendering or physics.
 
 ---
