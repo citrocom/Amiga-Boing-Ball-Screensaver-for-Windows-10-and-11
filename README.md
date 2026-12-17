@@ -1,18 +1,23 @@
-# Amiga-Boing-Ball-Screensaver-for-Windows
-A screensaver for Windows* that mimics the iconic Amiga Boing  Ball demo with options.
-There is a port of this for MacOS here: https://github.com/adamb3ll/Amiga-Boing-Ball-Screensaver.git
+# CCBoingBallScreensaver
+A screensaver for Windows* inspired by the iconic Amiga Boing Ball demo, with lots of options.
+
+*Formerly "Amiga-Boing-Ball-Screensaver-for-Windows-10-and-11" / BoingBallSaver — renamed in v2.6.0.*
+
+There is a port of the original project for macOS here: https://github.com/adamb3ll/Amiga-Boing-Ball-Screensaver.git
 
 
 A Windows screensaver inspired by the classic Amiga **Boing Ball Demo**.  
 This project recreates the bouncing red‑and‑white checkered ball with modern OpenGL, configurable options, and a nostalgic twist.
 
-> **Enhanced fork (v2.5).** This is a fork of the original project by Sinphaltimus
+> **Credits.** CCBoingBallScreensaver is an independently developed continuation of the
+> original **BoingBallSaver** by Sinphaltimus
 > (https://github.com/Sinphaltimus/Amiga-Boing-Ball-Screensaver-for-Windows-10-and-11),
-> with additional options and fixes by Markus Debus, CITRO Computer. The original
-> **MIT license** and author credit are retained. See `CHANGELOG.md` for the full list
-> of changes.
+> with many additional options and fixes by Markus Debus, CITRO Computer.
+> It is released under the original **MIT license**; the original copyright notice is
+> retained in `LICENSE`. It is not affiliated with or endorsed by the original author.
+> See `CHANGELOG.md` for the full list of changes.
 
-![BoingBallSaver running across multiple monitors](docs/screensaver.png)
+![CCBoingBallScreensaver running across multiple monitors](docs/screensaver.png)
 
 ---
 
@@ -51,21 +56,22 @@ This project recreates the bouncing red‑and‑white checkered ball with modern
 ## ⚙️ Settings
 
 Open the settings dialog by right-clicking the `.scr` and choosing **Configure**,
-or via the helper `BoingBallSaver.cmd` → *Settings*:
+or via the helper `CCBoingBallScreensaver.cmd` → *Settings*:
 
-![BoingBallSaver settings dialog](docs/settings-dialog.png)
+![CCBoingBallScreensaver settings dialog](docs/settings-dialog.png)
 
 ## 📂 Project Structure
 
-- `src/BoingBallSaver_v2.5.cpp` — main source code (current version)
+- `src/CCBoingBallScreensaver_v2.6.cpp` — main source code (current version)
 - `src/resource.h` — dialog and control IDs
-- `src/BoingBallSaver.rc` — dialog layout and resources
-- `src/BoingBallSaver.manifest` — Per-Monitor-V2 DPI + visual styles
+- `src/CCBoingBallScreensaver.rc` — dialog layout and resources
+- `src/CCBoingBallScreensaver.manifest` — Per-Monitor-V2 DPI + visual styles
 - `sounds/` — Boing ball bounce and wall hit WAV files
-- `vsproject/BoingBallSaver/BoingBallSaver.vcxproj` — Visual Studio project (builds a `.scr` directly)
-- `CHANGELOG.md` — detailed change history (v2.4 / v2.4.1 / v2.4.2 / v2.5)
+- `vsproject/CCBoingBallScreensaver/CCBoingBallScreensaver.vcxproj` — Visual Studio project (builds a `.scr` directly)
+- `CHANGELOG.md` — detailed change history (v2.4 – v2.6)
 - `docs/` — screenshots
-- `src/BoingBallSaver_v2.4.2.cpp`, `src/BoingBallSaver_v2.3.cpp`, `src/BoingBallSaver_v2.0.cpp` — previous versions (kept for reference)
+- `src/BoingBallSaver_v2.4.2.cpp`, `src/BoingBallSaver_v2.3.cpp`, `src/BoingBallSaver_v2.0.cpp` — previous versions under the old name (kept for reference)
+- `CCBoingBallScreensaver.cmd` — helper to install / uninstall / start / configure
 
 ---
 
@@ -73,15 +79,15 @@ or via the helper `BoingBallSaver.cmd` → *Settings*:
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/citrocom/Amiga-Boing-Ball-Screensaver-for-Windows-10-and-11.git
+   git clone https://github.com/citrocom/CCBoingBallScreensaver.git
 
-2. Open `vsproject/BoingBallSaver/BoingBallSaver.vcxproj` in Visual Studio (Windows), toolset v143.
+2. Open `vsproject/CCBoingBallScreensaver/CCBoingBallScreensaver.vcxproj` in Visual Studio (Windows), toolset v143.
 
 3. Build Release / x64 — the output is a `.scr` file directly (see `BUILD.md` for details, incl. a MinGW-w64 build).
 
 4. Copy the .scr file into your Windows system32 or sysWOW64 directory.
 
-6. Right‑click on your desktop → Personalize → Lock Screen → Screen Saver Settings. Select BoingBallSaver from the list.
+6. Right‑click on your desktop → Personalize → Lock Screen → Screen Saver Settings. Select CCBoingBallScreensaver from the list.
 
 ⚙️ Configuration:
 
@@ -112,6 +118,16 @@ Unified displays: In multiple monitor setup, treat all monitors as one big displ
 *Untested on windows 8 or older.
 
 ## Releases
+
+### v2.6.0 — December 17, 2026
+- **Renamed** to **CCBoingBallScreensaver** (repository, program, `.scr` file, settings
+  dialog). The project is based on the original BoingBallSaver by Sinphaltimus (MIT);
+  credits and the original copyright notice are retained.
+- **Settings are kept:** settings now live under
+  `HKCU\Software\CITRO Computer\CCBoingBallScreensaver` and are copied once from the old
+  location on first start.
+- **Upgrade:** the helper `CCBoingBallScreensaver.cmd` removes an installed
+  `BoingBallSaver.scr` and switches the active screen saver to the new file.
 
 ### v2.5.3 — December 12, 2026 (this fork)
 - **Per-monitor grid (Unified):** each monitor is now rendered with its own centred

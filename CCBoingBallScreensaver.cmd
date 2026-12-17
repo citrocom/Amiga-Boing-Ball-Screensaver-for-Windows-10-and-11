@@ -1,13 +1,15 @@
 @echo off
 setlocal EnableExtensions
-title Amiga Boing Ball Screensaver
+title CCBoingBallScreensaver
 
 rem ===========================================================================
-rem  BoingBallSaver.cmd  -  install / uninstall / start / settings
-rem  Place this file next to the BoingBallSaver .scr and run it.
-rem  Original project by Sinphaltimus (MIT); helper by Markus Debus, CITRO Computer.
+rem  CCBoingBallScreensaver.cmd  -  install / uninstall / start / settings
+rem  Place this file next to CCBoingBallScreensaver.scr and run it.
+rem  https://github.com/citrocom/CCBoingBallScreensaver
+rem  Based on the original BoingBallSaver by Sinphaltimus (MIT);
+rem  helper by Markus Debus, CITRO Computer.
 rem
-rem  Usage:  BoingBallSaver.cmd [install | uninstall | start | settings]
+rem  Usage:  CCBoingBallScreensaver.cmd [install | uninstall | start | settings]
 rem          (no argument -> interactive menu)
 rem  install / uninstall copy to / remove from System32 and need admin rights;
 rem  the script elevates itself automatically. start runs a full-screen test;
@@ -15,7 +17,9 @@ rem  settings opens the configuration dialog.
 rem ===========================================================================
 
 rem --- Name used in System32 (clean name shown in the Screen Saver list) ---
-set "DEST=%SystemRoot%\System32\BoingBallSaver.scr"
+set "DEST=%SystemRoot%\System32\CCBoingBallScreensaver.scr"
+rem --- Name used up to v2.5.x (removed on install / uninstall) ---
+set "OLDDEST=%SystemRoot%\System32\BoingBallSaver.scr"
 
 rem --- Find the .scr shipped next to this script ---
 set "SRC="
@@ -28,7 +32,7 @@ goto dispatch
 :menu
 cls
 echo ============================================
-echo    Amiga Boing Ball Screensaver
+echo    CCBoingBallScreensaver
 echo ============================================
 echo.
 echo    [1]  Install      (to System32, admin rights)
@@ -80,12 +84,15 @@ if errorlevel 1 (
   echo ERROR while copying.
   goto end
 )
+call :remove_old
+call :switch_active
 echo.
-echo Done. Select "BoingBallSaver" in the Screen Saver settings.
+echo Done. Select "CCBoingBallScreensaver" in the Screen Saver settings.
 echo Settings: run this script and choose [4], or right-click the .scr and choose Configure.
 goto end
 
 :do_uninstall
+call :remove_old
 if not exist "%DEST%" (
   echo Not installed (no file in System32).
   goto end
@@ -110,6 +117,23 @@ call :resolve_run || goto end
 echo Opening settings ...
 "%RUN%" /c
 goto end
+
+rem --- remove a copy installed under the old name (v2.5.x and earlier) ---
+:remove_old
+if not exist "%OLDDEST%" exit /b 0
+echo Removing old version "%OLDDEST%" ...
+del /f /q "%OLDDEST%" >nul 2>&1
+if exist "%OLDDEST%" echo WARNING: could not delete the old file (is the screensaver still running?).
+exit /b 0
+
+rem --- if the old file was the active screen saver, switch to the new one ---
+rem     (HKCU of the account running this script, i.e. the elevated account)
+:switch_active
+reg query "HKCU\Control Panel\Desktop" /v SCRNSAVE.EXE 2>nul | findstr /i /c:"BoingBallSaver.scr" /c:"BOINGB~" >nul
+if errorlevel 1 exit /b 0
+reg add "HKCU\Control Panel\Desktop" /v SCRNSAVE.EXE /t REG_SZ /d "%DEST%" /f >nul
+echo Active screen saver switched to the new version.
+exit /b 0
 
 rem --- pick the installed copy if present, else the local .scr ---
 :resolve_run

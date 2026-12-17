@@ -1,12 +1,41 @@
-# BoingBallSaver – Change Documentation v2.4 / v2.4.1 / v2.4.2 / v2.5
+# CCBoingBallScreensaver (formerly BoingBallSaver) – Change Documentation v2.4 – v2.6
 
 This file documents the changes relative to the original **v2.3** by Sinphaltimus
 (Amiga Boing Ball screensaver for Windows 10/11).
 
 - **Base:** v2.3, **MIT** license (unchanged; the original author credit and MIT license are retained).
-- **Changes (v2.4 / v2.4.1 / v2.4.2 / v2.5):** © 2026 Markus Debus, CITRO Computer.
-- **Affected file:** `src/BoingBallSaver_v2.5.cpp` (plus `resource.h`, `BoingBallSaver.rc`,
-  `BoingBallSaver.manifest`, updated `BoingBallSaver.vcxproj`).
+- **Changes (v2.4 – v2.6):** © 2026 Markus Debus, CITRO Computer.
+- **Affected file:** `src/CCBoingBallScreensaver_v2.6.cpp` (plus `resource.h`,
+  `CCBoingBallScreensaver.rc`, `CCBoingBallScreensaver.manifest`,
+  `CCBoingBallScreensaver.vcxproj`; up to v2.5.3 named `BoingBallSaver*`).
+
+---
+
+## v2.6.0 — December 17, 2026 (rename)
+- The project is renamed to **CCBoingBallScreensaver** (repository
+  https://github.com/citrocom/CCBoingBallScreensaver). Credits to the original author
+  (Sinphaltimus) and the original MIT copyright notice are retained; `LICENSE` now also
+  lists the copyright for the changes.
+- Renamed files: `src/BoingBallSaver_v2.5.cpp` → `src/CCBoingBallScreensaver_v2.6.cpp`,
+  `src/BoingBallSaver.{rc,ico,manifest}` → `src/CCBoingBallScreensaver.{rc,ico,manifest}`,
+  `vsproject/BoingBallSaver/BoingBallSaver.vcxproj` →
+  `vsproject/CCBoingBallScreensaver/CCBoingBallScreensaver.vcxproj`,
+  `BoingBallSaver.cmd` → `CCBoingBallScreensaver.cmd`. The older reference sources
+  (`BoingBallSaver_v2.0/2.3/2.4.2.cpp`) keep their names.
+- Output file is now `CCBoingBallScreensaver.scr`; version info (product name,
+  description, internal/original filename, copyright) and the settings dialog
+  (caption, header, "Enhanced fork" link) updated. The unused `Comments` version field
+  was removed (Explorer does not display it for executables).
+- Settings key moved from `HKCU\Software\AirTwerx\BoingBallSaver` to
+  `HKCU\Software\CITRO Computer\CCBoingBallScreensaver`. On first start, if the new key
+  does not exist, all values are copied once from the old key (64- and 32-bit registry
+  views); the old key is left untouched.
+- `CCBoingBallScreensaver.cmd`: install/uninstall also remove a copy installed under the
+  old name (`System32\BoingBallSaver.scr`); on install, if the old file was the active
+  screen saver (`HKCU\Control Panel\Desktop\SCRNSAVE.EXE`), it is switched to the new file.
+- Build: the Visual Studio project now passes `..\..\sounds` to the resource compiler,
+  and the MinGW command in `BUILD.md` adds `-I../sounds`, so the WAV files are found.
+- No functional changes to rendering or physics.
 
 ---
 

@@ -1,4 +1,9 @@
-// BoingBallSaver.cpp - Amiga-style bouncing Boing Ball screensaver for Windows 10/11.
+// CCBoingBallScreensaver - bouncing Boing Ball screensaver for Windows 10/11,
+// inspired by the classic Amiga Boing Ball demo.
+// Project: https://github.com/citrocom/CCBoingBallScreensaver
+// (formerly "BoingBallSaver", an enhanced fork of the original project below)
+//
+// Based on the original BoingBallSaver:
 //
 // Original author: Sinphaltimus Exmortus (aka AirTwerx / Lenny Rivera) with Copilot AI.
 // Project: https://github.com/Sinphaltimus/Amiga-Boing-Ball-Screensaver-for-Windows-10-and-11
@@ -73,9 +78,12 @@
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
-static const wchar_t* kSaverClassName = L"BoingBallSaver_v25";
-static const wchar_t* kBlankClassName = L"BoingBlank_v25";
-static const wchar_t* kRegPath        = L"Software\\AirTwerx\\BoingBallSaver";
+static const wchar_t* kSaverClassName = L"CCBoingBallScreensaver_v26";
+static const wchar_t* kBlankClassName = L"CCBoingBlank_v26";
+static const wchar_t* kRegPath        = L"Software\\CITRO Computer\\CCBoingBallScreensaver";
+// Settings location of the original project / of versions up to 2.5.x; copied once
+// to kRegPath on first start (see MigrateLegacySettings), the old key is left untouched.
+static const wchar_t* kLegacyRegPath  = L"Software\\AirTwerx\\BoingBallSaver";
 
 static const float PI_F            = 3.14159265358979f;
 static const float BALL_RADIUS     = 0.25f;
@@ -245,6 +253,36 @@ static void RegWriteDword(const wchar_t* name, DWORD value) {
         }
     }
 }
+// One-time migration (v2.6): if the new settings key does not exist yet, copy all
+// values from the legacy key, so users keep their settings after the rename.
+static void MigrateLegacySettings() {
+    const REGSAM views[2] = { KEY_WOW64_64KEY, KEY_WOW64_32KEY };
+    for (int i = 0; i < 2; ++i) {
+        HKEY hNew;
+        if (RegOpenKeyExW(HKEY_CURRENT_USER, kRegPath, 0, KEY_READ | views[i], &hNew) == ERROR_SUCCESS) {
+            RegCloseKey(hNew);
+            continue;                                   // already migrated / configured
+        }
+        HKEY hOld;
+        if (RegOpenKeyExW(HKEY_CURRENT_USER, kLegacyRegPath, 0, KEY_READ | views[i], &hOld) != ERROR_SUCCESS)
+            continue;                                   // nothing to migrate
+        DWORD disp = 0;
+        if (RegCreateKeyExW(HKEY_CURRENT_USER, kRegPath, 0, nullptr, 0, KEY_WRITE | views[i], nullptr, &hNew, &disp) == ERROR_SUCCESS) {
+            for (DWORD idx = 0; ; ++idx) {
+                wchar_t name[256]; DWORD nameLen = 256;
+                BYTE data[1024];   DWORD dataLen = sizeof(data);
+                DWORD type = 0;
+                LONG r = RegEnumValueW(hOld, idx, name, &nameLen, nullptr, &type, data, &dataLen);
+                if (r == ERROR_NO_MORE_ITEMS) break;
+                if (r != ERROR_SUCCESS) continue;
+                RegSetValueExW(hNew, name, 0, type, data, dataLen);
+            }
+            RegCloseKey(hNew);
+        }
+        RegCloseKey(hOld);
+    }
+}
+
 static bool     RRBool (const wchar_t* n, bool d)  { DWORD v; return RegReadDword(n, v) ? (v != 0) : d; }
 static int      RRInt  (const wchar_t* n, int d)   { DWORD v; return RegReadDword(n, v) ? (int)v : d; }
 static COLORREF RRColor(const wchar_t* n, COLORREF d){ DWORD v; return RegReadDword(n, v) ? (COLORREF)v : d; }
@@ -275,6 +313,7 @@ static void ApplyDerivedSettings() {
 }
 
 static void LoadSettingsFromRegistry() {
+    MigrateLegacySettings();
     g_floorShadowEnabled  = RRBool (L"FloorShadow",      DEF_FLOOR_SHADOW);
     g_wallShadowEnabled   = RRBool (L"WallShadow",       DEF_WALL_SHADOW);
     g_gridEnabled         = RRBool (L"Grid",             DEF_GRID);
@@ -1476,7 +1515,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR lpCmdLine, int) {
 
     bool preview = (mode == L'p' && parent != nullptr);
     g_hWnd = CreateSaverWindow(hInstance, parent, preview);
-    if (!g_hWnd) { MessageBox(nullptr, L"Failed to create window!", L"BoingBallSaver", MB_OK | MB_ICONERROR); return 1; }
+    if (!g_hWnd) { MessageBox(nullptr, L"Failed to create window!", L"CCBoingBallScreensaver", MB_OK | MB_ICONERROR); return 1; }
 
     ShowWindow(g_hWnd, SW_SHOW); UpdateWindow(g_hWnd);
     if (!g_preview) {

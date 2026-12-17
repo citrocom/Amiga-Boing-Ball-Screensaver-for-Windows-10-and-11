@@ -1,22 +1,23 @@
-# BoingBallSaver v2.4.2 — Build & Installation Guide
+# CCBoingBallScreensaver v2.6 — Build & Installation Guide
 
-Enhanced fork of the Amiga Boing Ball screensaver by Sinphaltimus
+CCBoingBallScreensaver (formerly BoingBallSaver) is based on the original Boing Ball
+screensaver by Sinphaltimus
 (original: https://github.com/Sinphaltimus/Amiga-Boing-Ball-Screensaver-for-Windows-10-and-11).
-The original **MIT license** is retained; the v2.4.x changes are © 2026 Markus Debus, CITRO Computer.
+The original **MIT license** is retained; the changes since v2.4 are © 2026 Markus Debus, CITRO Computer.
 
 Repository structure (relevant parts):
-- `src/BoingBallSaver_v2.4.2.cpp` — source code
+- `src/CCBoingBallScreensaver_v2.6.cpp` — source code
 - `src/resource.h` — control / resource IDs
-- `src/BoingBallSaver.rc` — dialog, icon, sounds, manifest (references the WAVs via `../sounds/`)
-- `src/BoingBallSaver.manifest` — Per-Monitor-V2 DPI + visual styles
-- `src/BoingBallSaver.ico` — application icon
+- `src/CCBoingBallScreensaver.rc` — dialog, icon, sounds, manifest (references the WAVs via `../sounds/`)
+- `src/CCBoingBallScreensaver.manifest` — Per-Monitor-V2 DPI + visual styles
+- `src/CCBoingBallScreensaver.ico` — application icon
 - `sounds/BoingBallF.wav`, `sounds/BoingBallW.wav` — bounce sounds (floor / wall)
-- `vsproject/BoingBallSaver/BoingBallSaver.vcxproj` — Visual Studio project (builds a `.scr` directly)
+- `vsproject/CCBoingBallScreensaver/CCBoingBallScreensaver.vcxproj` — Visual Studio project (builds a `.scr` directly)
 
 ## Option A — Visual Studio (recommended)
-1. Open `vsproject/BoingBallSaver/BoingBallSaver.vcxproj` (VS 2022, toolset v143).
+1. Open `vsproject/CCBoingBallScreensaver/CCBoingBallScreensaver.vcxproj` (VS 2022, toolset v143).
 2. Select **Release / x64** and build.
-3. The output is `BoingBallSaver.scr` directly (thanks to `<TargetExt>.scr</TargetExt>`).
+3. The output is `CCBoingBallScreensaver.scr` directly (thanks to `<TargetExt>.scr</TargetExt>`).
 
 Notes:
 - The manifest is embedded via the `.rc`, so the project sets `GenerateManifest=false`
@@ -28,12 +29,12 @@ Notes:
 Run from the `src/` folder (the `.rc` finds the WAVs via `../sounds/`):
 ```sh
 cd src
-x86_64-w64-mingw32-windres -DUNICODE -D_UNICODE -I. BoingBallSaver.rc -O coff -o resource.o
+x86_64-w64-mingw32-windres -DUNICODE -D_UNICODE -I. -I../sounds CCBoingBallScreensaver.rc -O coff -o resource.o
 x86_64-w64-mingw32-g++ -municode -mwindows -O2 -DUNICODE -D_UNICODE \
-  BoingBallSaver_v2.4.2.cpp resource.o -o ../BoingBallSaver_v2.4.2.scr \
+  CCBoingBallScreensaver_v2.6.cpp resource.o -o ../CCBoingBallScreensaver.scr \
   -lopengl32 -lglu32 -lwinmm -lgdi32 -lcomdlg32 -ladvapi32 -lcomctl32 \
   -static -static-libgcc -static-libstdc++
-x86_64-w64-mingw32-strip ../BoingBallSaver_v2.4.2.scr
+x86_64-w64-mingw32-strip ../CCBoingBallScreensaver.scr
 ```
 The MinGW build only depends on system DLLs (no VC++ redistributable required).
 
@@ -42,19 +43,26 @@ The MinGW build only depends on system DLLs (no VC++ redistributable required).
 ### Manual
 - Right-click the `.scr` → **Test** (without installing) or **Install**.
 - Permanent: copy the `.scr` into `C:\Windows\System32` (admin rights), then pick
-  "BoingBallSaver" in the Screen Saver settings.
+  "CCBoingBallScreensaver" in the Screen Saver settings.
 - Settings: right-click → **Configure** (or the "Settings…" button).
 
 ### Install / uninstall via CMD (no installer)
-A helper script `BoingBallSaver.cmd` sits next to the `.scr`:
+A helper script `CCBoingBallScreensaver.cmd` sits next to the `.scr`:
 
 - Double-click → menu with **Install / Uninstall / Start / Settings**, or
-- by argument: `BoingBallSaver.cmd install` · `uninstall` · `start` · `settings`
+- by argument: `CCBoingBallScreensaver.cmd install` · `uninstall` · `start` · `settings`
 
 Install/uninstall copy the `.scr` to / remove it from `System32`
-(as `BoingBallSaver.scr`) and request admin rights automatically (UAC).
+(as `CCBoingBallScreensaver.scr`) and request admin rights automatically (UAC).
+When installing, a copy installed under the old name (`BoingBallSaver.scr`, up to v2.5.x)
+is removed, and if it was the active screen saver, the new file is selected instead.
 "Start" runs a full-screen test, "Settings" opens the configuration dialog (`/c`).
 The script auto-detects the `.scr` in its own folder (first `*.scr` next to it).
+
+## New in v2.6.0
+- Project renamed to **CCBoingBallScreensaver**; output file `CCBoingBallScreensaver.scr`.
+- Settings moved to `HKCU\Software\CITRO Computer\CCBoingBallScreensaver`; existing
+  settings from `HKCU\Software\AirTwerx\BoingBallSaver` are copied once on first start.
 
 ## New in v2.4.2
 - **Fix:** no multi-monitor mode was pre-selected in the settings dialog

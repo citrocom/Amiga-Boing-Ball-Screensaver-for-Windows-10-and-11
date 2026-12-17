@@ -1,12 +1,12 @@
 #include <windows.h>
 #include "resource.h"
 
-IDI_APPICON ICON "BoingBallSaver.ico"
+IDI_APPICON ICON "CCBoingBallScreensaver.ico"
 
 BOINGF WAVE "BoingBallF.wav"
 BOINGW WAVE "BoingBallW.wav"
 
-CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "BoingBallSaver.manifest"
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "CCBoingBallScreensaver.manifest"
 
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION    VER_NUM
@@ -22,14 +22,13 @@ BEGIN
         BLOCK "040904b0"
         BEGIN
             VALUE "CompanyName",      "CITRO Computer"
-            VALUE "FileDescription",  "BoingBallSaver - Amiga Boing Ball screen saver"
+            VALUE "FileDescription",  "CCBoingBallScreensaver - Boing Ball screen saver"
             VALUE "FileVersion",      VER_FILE
-            VALUE "InternalName",     "BoingBallSaver"
-            VALUE "LegalCopyright",   "(c) 2026 Markus Debus, CITRO Computer. MIT License. Original by Sinphaltimus."
-            VALUE "OriginalFilename", "BoingBallSaver.scr"
-            VALUE "ProductName",      "BoingBallSaver"
+            VALUE "InternalName",     "CCBoingBallScreensaver"
+            VALUE "LegalCopyright",   "(c) 2025 Sinphaltimus, (c) 2026 Markus Debus, CITRO Computer. MIT License."
+            VALUE "OriginalFilename", "CCBoingBallScreensaver.scr"
+            VALUE "ProductName",      "CCBoingBallScreensaver"
             VALUE "ProductVersion",   VER_FILE
-            VALUE "Comments",         "https://github.com/citrocom/Amiga-Boing-Ball-Screensaver-for-Windows-10-and-11"
         END
     END
     BLOCK "VarFileInfo"
@@ -40,14 +39,14 @@ END
 
 IDD_CONFIG DIALOGEX 0, 0, 524, 322
 STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_CAPTION | WS_SYSMENU
-CAPTION "BoingBallSaver Settings"
+CAPTION "CCBoingBallScreensaver Settings"
 FONT 9, "Segoe UI"
 BEGIN
     // ---- Header ----
     ICON     IDI_APPICON, IDC_STATIC, 12, 11, 20, 20
-    LTEXT    "BoingBallSaver", IDC_STATIC, 42, 10, 200, 11
+    LTEXT    "CCBoingBallScreensaver", IDC_STATIC, 42, 10, 200, 11
     LTEXT    "", IDC_VERSION, 300, 12, 214, 9, SS_RIGHT
-    LTEXT    "Amiga Boing Ball - screen saver settings", IDC_STATIC, 42, 23, 340, 9
+    LTEXT    "Boing Ball screen saver - settings", IDC_STATIC, 42, 23, 340, 9
     CONTROL  "", IDC_STATIC, "Static", SS_ETCHEDHORZ, 6, 38, 512, 1
 
     // ---- Ball ----
@@ -92,7 +91,7 @@ BEGIN
     LTEXT    "Original screensaver", IDC_STATIC, 184, 238, 148, 9
     CONTROL  "<a href=""https://github.com/Sinphaltimus/Amiga-Boing-Ball-Screensaver-for-Windows-10-and-11"">Sinphaltimus</a>", IDC_LINK_ORIG, "SysLink", WS_TABSTOP, 184, 248, 148, 10
     LTEXT    "Enhanced fork", IDC_STATIC, 184, 266, 148, 9
-    CONTROL  "<a href=""https://github.com/citrocom/Amiga-Boing-Ball-Screensaver-for-Windows-10-and-11"">Markus Debus, CITRO Computer</a>", IDC_LINK_FORK, "SysLink", WS_TABSTOP, 184, 276, 148, 16
+    CONTROL  "<a href=""https://github.com/citrocom/CCBoingBallScreensaver"">Markus Debus, CITRO Computer</a>", IDC_LINK_FORK, "SysLink", WS_TABSTOP, 184, 276, 148, 16
 
     // ---- Multi-monitor ----
     GROUPBOX "Multi-monitor", IDC_STATIC, 342, 46, 176, 128
