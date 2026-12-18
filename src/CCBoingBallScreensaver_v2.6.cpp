@@ -115,6 +115,22 @@ bool      g_deviceLost   = false;
 bool      g_rebuildNeeded = false;
 bool      g_suspended     = false;
 bool      g_rebuilding    = false;
+bool      g_displayOff    = false;   // monitor switched off by the power plan: no drawing, no sound
+HPOWERNOTIFY g_powerNotify = nullptr;
+
+// Power setting notifications for the display state (defined here to avoid initguid/libuuid differences).
+// GUID_CONSOLE_DISPLAY_STATE (Windows 8 and later), GUID_MONITOR_POWER_ON (Windows 7).
+static const GUID kGuidConsoleDisplayState = { 0x6fe69556, 0x704a, 0x47a0, { 0x8f, 0x24, 0xc2, 0x8d, 0x93, 0x6f, 0xda, 0x47 } };
+static const GUID kGuidMonitorPowerOn = { 0x02731015, 0x4510, 0x4526, { 0x99, 0xe6, 0xe5, 0xa1, 0x7e, 0xbd, 0x1a, 0xea } };
+
+// (Re-)registers the main window for display on/off notifications (the windows are rebuilt on display changes).
+static void RegisterDisplayNotify(HWND hWnd) {
+    if (g_powerNotify) { UnregisterPowerSettingNotification(g_powerNotify); g_powerNotify = nullptr; }
+    if (!hWnd || g_preview) return;
+    g_powerNotify = RegisterPowerSettingNotification(hWnd, &kGuidConsoleDisplayState, DEVICE_NOTIFY_WINDOW_HANDLE);
+    if (!g_powerNotify)
+        g_powerNotify = RegisterPowerSettingNotification(hWnd, &kGuidMonitorPowerOn, DEVICE_NOTIFY_WINDOW_HANDLE);
+}
 
 bool  g_mouseInit = false;
 POINT g_lastMouse = { 0, 0 };
@@ -601,7 +617,7 @@ static void LimitFrameRate(int fps) {
 // Physics
 // ---------------------------------------------------------------------------
 static inline void PlayBoing(int id) {
-    if (g_soundEnabled && !g_soundPlayedThisFrame) {
+    if (g_soundEnabled && !g_soundPlayedThisFrame && !g_displayOff) {
         PlaySound(MAKEINTRESOURCE(id), g_hInst, SND_RESOURCE | SND_ASYNC);
         g_soundPlayedThisFrame = true;
     }
@@ -1281,6 +1297,19 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
         if (wParam == PBT_APMRESUMESUSPEND || wParam == PBT_APMRESUMEAUTOMATIC) {
             g_suspended = false; g_deviceLost = true; if (!g_preview) g_rebuildNeeded = true; return TRUE;
         }
+        if (wParam == PBT_POWERSETTINGCHANGE && lParam) {
+            // Monitor switched off by the power plan: pause animation and sound. A bounce sound every second
+            // would otherwise keep an audio stream open - Windows then does not go to sleep (and it would be
+            // audible in a dark room).
+            const POWERBROADCAST_SETTING* ps = reinterpret_cast<const POWERBROADCAST_SETTING*>(lParam);
+            if (ps->DataLength >= sizeof(DWORD) && (IsEqualGUID(ps->PowerSetting, kGuidConsoleDisplayState) ||
+                                                    IsEqualGUID(ps->PowerSetting, kGuidMonitorPowerOn))) {
+                bool off = *reinterpret_cast<const DWORD*>(ps->Data) == 0;   // 0 = off, 1 = on, 2 = dimmed
+                if (off && !g_displayOff) PlaySound(nullptr, nullptr, 0);   // stop a sound that is still playing
+                g_displayOff = off;
+            }
+            return TRUE;
+        }
         return DefWindowProc(hWnd, msg, wParam, lParam);
     case WM_MOUSEMOVE: HandleMouseMove(); return 0;
     case WM_LBUTTONDOWN: case WM_RBUTTONDOWN: case WM_MBUTTONDOWN:
@@ -1461,7 +1490,7 @@ static void RebuildWindows() {
     g_rebuilding = false;
     InitTimer();
     if (g_monitorWindows.empty()) QuitSaver();
-    else if (g_hWnd) { SetForegroundWindow(g_hWnd); SetFocus(g_hWnd); }
+    else if (g_hWnd) { SetForegroundWindow(g_hWnd); SetFocus(g_hWnd); RegisterDisplayNotify(g_hWnd); }
 }
 
 // ---------------------------------------------------------------------------
@@ -1521,6 +1550,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR lpCmdLine, int) {
     if (!g_preview) {
         if (!g_cursorHidden) { ShowCursor(FALSE); g_cursorHidden = true; }
         SetForegroundWindow(g_hWnd); SetFocus(g_hWnd);
+        RegisterDisplayNotify(g_hWnd);
     }
 
     timeBeginPeriod(1);
@@ -1534,6 +1564,12 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR lpCmdLine, int) {
         }
         if (!g_running) break;
         if (g_suspended) { Sleep(10); continue; }
+        if (g_displayOff) {
+            // Monitor is off: no drawing, no sound - just wait for messages (input ends the saver as usual).
+            MsgWaitForMultipleObjects(0, nullptr, FALSE, 500, QS_ALLINPUT);
+            InitTimer();   // no jump in the animation when the monitor is switched on again
+            continue;
+        }
         if (g_rebuildNeeded) { g_rebuildNeeded = false; RebuildWindows(); if (!g_running) break; }
 
         g_soundPlayedThisFrame = false;
@@ -1571,6 +1607,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR lpCmdLine, int) {
     }
 
     timeEndPeriod(1);
+    RegisterDisplayNotify(nullptr);   // unregister
     CleanupGL();
     return 0;
 }

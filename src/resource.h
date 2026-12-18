@@ -17,9 +17,9 @@
 #endif
 
 // ---- Version (single source of truth: bump all three together per release) ----
-#define VER_NUM        2,6,0,0        // FILEVERSION / PRODUCTVERSION (numeric)
-#define VER_FILE       "2.6.0.0"      // version string for file properties
-#define VER_PRODUCT_W  L"2.6.0"       // product version shown in the settings dialog
+#define VER_NUM        2,6,1,0        // FILEVERSION / PRODUCTVERSION (numeric)
+#define VER_FILE       "2.6.1.0"      // version string for file properties
+#define VER_PRODUCT_W  L"2.6.1"       // product version shown in the settings dialog
 
 // Dialog resource ID
 #define IDD_CONFIG        201

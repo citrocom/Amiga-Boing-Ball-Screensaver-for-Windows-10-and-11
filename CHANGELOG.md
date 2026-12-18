@@ -11,6 +11,11 @@ This file documents the changes relative to the original **v2.3** by Sinphaltimu
 
 ---
 
+## v2.6.1 — December 18, 2026
+- When the power plan switches the monitor off, the screen saver pauses: no drawing and no bounce sounds until the
+  monitor is on again. Before, it kept rendering in the dark and - with sound switched on - kept playing a sound at
+  every bounce; the open audio stream could keep Windows from going to sleep.
+
 ## v2.6.0 — December 17, 2026 (rename)
 - The project is renamed to **CCBoingBallScreensaver** (repository
   https://github.com/citrocom/CCBoingBallScreensaver). Credits to the original author
