@@ -21,9 +21,16 @@ set "DEST=%SystemRoot%\System32\CCBoingBallScreensaver.scr"
 rem --- Name used up to v2.5.x (removed on install / uninstall) ---
 set "OLDDEST=%SystemRoot%\System32\BoingBallSaver.scr"
 
-rem --- Find the .scr shipped next to this script ---
+rem --- Detect Windows architecture (64-bit if AMD64/ARM64 or running under WOW64) ---
+set "ARCH=x86"
+if /i "%PROCESSOR_ARCHITECTURE%"=="AMD64" set "ARCH=x64"
+if /i "%PROCESSOR_ARCHITECTURE%"=="ARM64" set "ARCH=x64"
+if defined PROCESSOR_ARCHITEW6432 set "ARCH=x64"
+
+rem --- Pick the .scr matching this Windows; fall back to any .scr next to the script ---
 set "SRC="
-for %%F in ("%~dp0*.scr") do if not defined SRC set "SRC=%%~fF"
+if exist "%~dp0CCBoingBallScreensaver_%ARCH%.scr" set "SRC=%~dp0CCBoingBallScreensaver_%ARCH%.scr"
+if not defined SRC for %%F in ("%~dp0*.scr") do if not defined SRC set "SRC=%%~fF"
 
 set "ACTION=%~1"
 if not defined ACTION goto menu
