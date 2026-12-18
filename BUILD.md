@@ -29,14 +29,25 @@ Notes:
 Run from the `src/` folder (the `.rc` finds the WAVs via `../sounds/`):
 ```sh
 cd src
+
+# 64-bit (x64)
 x86_64-w64-mingw32-windres -DUNICODE -D_UNICODE -I. -I../sounds CCBoingBallScreensaver.rc -O coff -o resource.o
 x86_64-w64-mingw32-g++ -municode -mwindows -O2 -DUNICODE -D_UNICODE \
   CCBoingBallScreensaver_v2.6.cpp resource.o -o ../CCBoingBallScreensaver.scr \
-  -lopengl32 -lglu32 -lwinmm -lgdi32 -lcomdlg32 -ladvapi32 -lcomctl32 \
+  -lopengl32 -lglu32 -lwinmm -lgdi32 -lcomdlg32 -ladvapi32 -lcomctl32 -lshell32 \
   -static -static-libgcc -static-libstdc++
 x86_64-w64-mingw32-strip ../CCBoingBallScreensaver.scr
+
+# 32-bit (x86) — runs on 32- and 64-bit Windows; uses the i686 toolchain
+i686-w64-mingw32-windres -DUNICODE -D_UNICODE -I. -I../sounds CCBoingBallScreensaver.rc -O coff -o resource_x86.o
+i686-w64-mingw32-g++ -municode -mwindows -O2 -DUNICODE -D_UNICODE \
+  CCBoingBallScreensaver_v2.6.cpp resource_x86.o -o ../CCBoingBallScreensaver_x86.scr \
+  -lopengl32 -lglu32 -lwinmm -lgdi32 -lcomdlg32 -ladvapi32 -lcomctl32 -lshell32 \
+  -static -static-libgcc -static-libstdc++
+i686-w64-mingw32-strip ../CCBoingBallScreensaver_x86.scr
 ```
 The MinGW build only depends on system DLLs (no VC++ redistributable required).
+`-lshell32` is required for the "About" links in the settings dialog (`ShellExecute`).
 
 ## Install
 
